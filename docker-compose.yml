@@ -39,17 +39,14 @@ services:
     restart: unless-stopped
 
   proftpd:
-    image: kibatic/proftpd
+    build:
+      context: ./proftpd
     container_name: proftpd-server
     ports:
       - "2021:21"
       - "20100-20110:20100-20110"
-    environment:
-      FTP_LIST: "ftpuser:ftppass"
-      USERADD_OPTIONS: "-o --gid 33 --uid 33"
-      MASQUERADE_ADDRESS: 127.0.0.1
-      PASSIVE_MIN_PORT: 20100
-      PASSIVE_MAX_PORT: 20110
     volumes:
       - ./ftp-data/proftpd:/home/ftpuser
+      - ./certs/server.crt:/etc/ssl/certs/proftpd.crt
+      - ./certs/server.key:/etc/ssl/private/proftpd.key
     restart: unless-stopped
