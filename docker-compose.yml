@@ -2,24 +2,22 @@ services:
   apache:
     image: httpd:latest
     container_name: apache-server
-
     ports:
       - "8080:80"
-
     volumes:
       - ./websites/apache-site:/usr/local/apache2/htdocs/
-      - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf
-      - ./auth/.htpasswd:/usr/local/apache2/auth/.htpasswd
-      
+      - ./auth:/usr/local/apache2/auth
+      - ./apache/protected.conf:/usr/local/apache2/conf/extra/protected.conf
+    command: >
+      sh -c "echo 'Include conf/extra/protected.conf' >> /usr/local/apache2/conf/httpd.conf
+      && httpd-foreground"
 
   nginx:
     image: nginx:latest
     container_name: nginx-server
-
     ports:
       - "8081:80"
-
     volumes:
       - ./websites/nginx-site:/usr/share/nginx/html/
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
-      - ./auth/.htpasswd:/etc/nginx/auth/.htpasswd
+      - ./auth:/etc/nginx/auth
